@@ -57,7 +57,7 @@ tiers, on purpose:
 - **Read from the sofa** (104–208px): the numbers.
 - **Recognised from the sofa** (44–56px): units, runner names, labels, titles.
   You learn the shape of "EUGENIA" once and recognise it after that.
-- **Walk closer** (24–40px): captions, axis ticks, status. Real content for
+- **Walk closer** (24–38px): captions, axis ticks, status. Real content for
   someone standing at the screen; never the point of the slide.
 
 **3. Colour is light, not paint.** A runner's colour lives in the *light* of the
@@ -68,7 +68,9 @@ needs; as light and marks it costs nothing.
 
 **4. One lit mark per chart.** The mark that means "now" or "this one" is lit
 (the runner's colour, or `text-1` on a neutral slide). Every other mark is
-`mark-unlit`. Two lit marks compete; ten make noise.
+`mark-unlit`. Two lit marks compete; ten make noise. One exception: the
+training-log dots fill every run in the runner's colour, because there the
+pattern of runs is the data (see TrainingLogDots).
 
 **5. The budget is 549px and it does not stretch.** No scrolling, ever. Verify
 at 1024×600, on every slide, for both runners.
@@ -211,7 +213,7 @@ x-height 48.5%):
 | Recognise | `unit` | 56 | 6.2′ x-height | beside its number |
 | Recognise | `label` | 52 | 8.4′ capitals | runner and stat names |
 | Recognise | `title` | 44 | 4.9′ x-height | slide title |
-| Walk closer | `caption` | 40 | 4.4′ | context |
+| Walk closer | `caption` | 38 | 4.2′ | context |
 | Walk closer | `axis` | 28 | 3.1′ | chart ticks |
 | Walk closer | `meta` | 24 | 2.6′ | status, page counter |
 
@@ -241,6 +243,10 @@ scale. Two layout rules came out of fitting it:
 
 - **Gutter 40px**, card gap 20px, card padding 28/32px (four-stat cards 22/28).
   A head-to-head card is 462px wide and 396px inside.
+- **Two captions on one row** (distance left, status right) keep at least
+  `caption-pair-gap` (24px) between them, as the row's flex gap. Keep status
+  words short enough to fit: "Goal Met", not "Goal Reached", which at 38px
+  leaves no gap in a 436px card row.
 - **Header 48px**: page counter (`meta`, tabular), title (`title`), status
   (`meta`, `text-3`). A 3px progress rule fills over the dwell time.
 - **Flexbox, never fixed heights.** The slide is `flex-1 min-h-0 flex flex-col`.
@@ -255,6 +261,38 @@ highest-value additions, and all three are one-number slides.
 
 ---
 
+## Motion
+
+Motion is for the moment the page opens, and for a goal being met. Nothing
+loops, nothing moves while a slide is simply being read.
+
+- **Progress fills with a single overshoot.** On open, a bar fills from 0,
+  runs about 3 points past its value and eases back onto it: 700ms. Both
+  runners fill together, no stagger.
+- **The number counts up with its bar.** 0 to the value, ease-out, landing as
+  the bar first arrives (65% of the fill). It never overshoots: "66%" for a
+  frame reads as a wrong number.
+- **A full bar bounces off the end.** At or over 100% the fill accelerates into
+  the end of the track, springs back about 3.5 points and settles: 800ms. Nothing
+  ever draws past the track.
+- **Goal met is the one celebration.** As a full bar lands: the dashed 100%
+  marker pulses once, nine small sparks (the runner's colour, every third white)
+  burst from the end of the bar and fade within 0.75s, and the "Goal Met"
+  caption springs to 120%, lights `text-1` with a soft glow of the runner's
+  colour, and settles back to `text-3` in under a second.
+- **Reduced motion means no motion.** Under `prefers-reduced-motion: reduce`
+  everything renders in its final state.
+
+- **Loading between slides is a skeleton, never text.** Each card of the
+  coming slide shows as one blank glass surface crossed by a soft sweep of
+  light: two cards for a runner slide, one full-width card otherwise. It shows
+  only if the data takes over 250ms, stays at least 400ms, and crossfades to
+  the content in 240ms. See SlideSkeleton.
+
+Timings and keyframes live in the GoalBar preview; copy them from there. Skeleton timings live in SlideSkeleton.
+
+---
+
 ## Components
 
 | Component | What it is for |
@@ -262,8 +300,9 @@ highest-value additions, and all three are one-number slides.
 | **TypeRuler** | The whole scale at true size with its arcminute values. Open it on the Pi and sit where you sit. |
 | **SlideFrame** | A complete head-to-head slide at 1024×600: the room, the light, the glass. |
 | **HeroStat** | The one-number unit at its four sizes, in a glass card. |
-| **GoalBar** | Weekly goal progress: the lit mark and its unlit track. |
-| **TrainingLogDots** | One dot per activity, sized by distance; the one lit dot is today. |
+| **GoalBar** | Weekly goal progress: the lit mark and its unlit track, with the fill, count-up and goal-met motion. |
+| **SlideSkeleton** | The loading state between slides: two blank cards or one full-width card, with one sweep of light. |
+| **TrainingLogDots** | One dot per activity, sized by distance; every run in the runner's colour. |
 | **Cover** | The system's face. |
 
 ---

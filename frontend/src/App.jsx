@@ -3,6 +3,7 @@ import SlideNav from "./components/SlideNav.jsx";
 import RefreshButton from "./components/RefreshButton.jsx";
 import DataSourceBadge from "./components/DataSourceBadge.jsx";
 import LastSyncBadge from "./components/LastSyncBadge.jsx";
+import { SlideStage } from "./components/SlideStage.jsx";
 import { visibleSlides, slideTitle } from "./slides.jsx";
 import { fetchUsers } from "./api.js";
 import { useVersionCheck } from "./useVersionCheck.js";
@@ -16,6 +17,10 @@ export default function App() {
   const [idx, setIdx] = useState(0);
   const [cycle, setCycle] = useState(0); // bumped each rotation; re-keys the progress bar
   const [paused, setPaused] = useState(false);
+  // True once the current slide's content is on screen (past any skeleton and
+  // its crossfade). The dwell and the progress rule start from here, so a slow
+  // load never shortens a slide's 14s.
+  const [revealed, setRevealed] = useState(false);
   const [users, setUsers] = useState([]);
 
   // Reload into a freshly deployed bundle within minutes of deploy/update.sh
@@ -40,15 +45,17 @@ export default function App() {
     return () => clearTimeout(t);
   }, []);
 
-  // Auto-advance unless paused (e.g. a desktop user is looking).
+  // Auto-advance unless paused (e.g. a desktop user is looking), counting the
+  // dwell from when the slide's content appeared.
   useEffect(() => {
-    if (paused || slides.length === 0) return;
-    const t = setInterval(() => {
+    if (paused || !revealed || slides.length === 0) return;
+    const t = setTimeout(() => {
+      setRevealed(false);
       setIdx((i) => (i + 1) % slides.length);
       setCycle((c) => c + 1);
     }, ROTATE_MS);
-    return () => clearInterval(t);
-  }, [paused, slides.length]);
+    return () => clearTimeout(t);
+  }, [paused, revealed, idx, slides.length]);
 
   // The visible set shrinks when only one runner is configured; keep the cursor
   // in range rather than blanking the screen.
@@ -56,6 +63,7 @@ export default function App() {
   const slide = slides[safeIdx];
 
   function handleSelect(i) {
+    if (i !== safeIdx) setRevealed(false);
     setIdx(i);
     setPaused(true); // manual navigation stops the carousel
   }
@@ -102,12 +110,23 @@ export default function App() {
         index={safeIdx}
         onSelect={handleSelect}
         rotating={!paused}
+        started={revealed}
         rotateMs={ROTATE_MS}
         cycle={cycle}
       />
 
       <main className="flex-1 min-h-0 flex flex-col">
-        {slide && <slide.Component key={slide.id} users={users} {...(slide.props || {})} />}
+        {slide && (
+          // Skeleton cards while the slide's data loads: two for a head-to-head,
+          // one for a full-width chart (design kit: SlideSkeleton).
+          <SlideStage
+            key={slide.id}
+            cards={slide.layout === "full" ? 1 : Math.min(2, users.length || 1)}
+            onReveal={() => setRevealed(true)}
+          >
+            <slide.Component users={users} {...(slide.props || {})} />
+          </SlideStage>
+        )}
       </main>
     </div>
   );

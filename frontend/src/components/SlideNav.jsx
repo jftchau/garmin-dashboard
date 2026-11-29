@@ -5,7 +5,7 @@
 // display. A segmented bar costs one thin strip of vertical budget, reads as
 // "where am I in the rotation" at a glance, and the filling segment doubles as
 // the dwell-time countdown. Segments stay clickable for desktop use.
-export default function SlideNav({ slides, index, onSelect, rotating, rotateMs, cycle }) {
+export default function SlideNav({ slides, index, onSelect, rotating, started = true, rotateMs, cycle }) {
   // The 3px progress rule under the header (design: SlideFrame). Still one
   // segment per slide so it stays clickable on a desktop; on the Pi it reads
   // as a single rule filling over the dwell time.
@@ -23,8 +23,11 @@ export default function SlideNav({ slides, index, onSelect, rotating, rotateMs, 
             aria-current={isActive ? "true" : undefined}
             className={`h-full flex-1 rounded-full overflow-hidden ${isPast ? "bg-unlit" : "bg-white/[0.08]"}`}
           >
+            {/* While the slide loads the segment stays empty: the dwell (and
+                this fill) starts when its content is on screen. */}
             {isActive &&
               (rotating ? (
+                started &&
                 <span
                   key={cycle}
                   className="block h-full bg-chalk origin-left"

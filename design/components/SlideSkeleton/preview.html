@@ -1,0 +1,60 @@
+<!-- @dsCard group="Layout" height=1280 width=1024 subtitle="Loading state between slides: two cards, or one full-width card" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  :root { color-scheme: dark; }
+  body { margin:0; padding:0; width:1024px; background:#030304; }
+  .tag { font-family:var(--font-display, Outfit, system-ui, sans-serif); font-size:13px; font-weight:500; letter-spacing:.08em; text-transform:uppercase; color:var(--text-3,#8f95a3); padding:14px 44px 10px; }
+  .screen {
+    position:relative; width:1024px; height:600px; overflow:hidden; isolation:isolate;
+    background-color: var(--ground, #090b10);
+    background-image:
+      radial-gradient(560px 460px at 82px -36px, var(--runner-a-haze, rgba(255,131,66,.18)), transparent 70%),
+      radial-gradient(320px 260px at 512px 300px, rgba(215,221,234,.05), transparent 70%),
+      radial-gradient(640px 520px at 1024px 648px, var(--runner-b-haze, rgba(0,202,174,.18)), transparent 70%);
+    font-family: var(--font-display, Outfit, system-ui, sans-serif);
+    color: var(--text-1, #f3f4f6);
+  }
+  .ui { position:relative; z-index:1; height:100%; display:flex; flex-direction:column; }
+  .header { height:var(--header-h,48px); flex:none; display:flex; align-items:center; gap:16px; padding:0 var(--gutter,40px); }
+  .page { font-size:24px; font-weight:500; line-height:1; color:var(--text-3,#8f95a3); font-variant-numeric:tabular-nums; }
+  .title { font-size:44px; font-weight:700; line-height:1; letter-spacing:-.015em; }
+  .status { margin-left:auto; font-size:24px; font-weight:500; line-height:1; color:var(--text-3,#8f95a3); }
+  .rule { height:var(--rule-h,3px); flex:none; margin:0 var(--gutter,40px); border-radius:3px; background:rgba(255,255,255,.08); }
+  .body { flex:1; min-height:0; display:grid; grid-template-columns:1fr 1fr; gap:var(--card-gap,20px);
+          padding:var(--content-top,18px) var(--gutter,40px) var(--content-bottom,28px); }
+  .body.full { grid-template-columns:1fr; }
+
+  /* the skeleton card: the glass card with no content, its whole surface the placeholder */
+  .sk {
+    position:relative; overflow:hidden; min-height:0;
+    border-radius:var(--radius-card,28px);
+    border:1px solid var(--glass-edge, rgba(255,255,255,.10));
+    box-shadow: var(--glass-inset, inset 0 1px 0 rgba(255,255,255,.14)), var(--glass-drop, 0 24px 48px -12px rgba(0,0,0,.55));
+    background-color:rgba(255,255,255,.085);   /* glass-fill .05 + the placeholder's .035 */
+    /* one sweep of light shared by every card on the screen: fixed attachment lines it up across cards */
+    background-image:linear-gradient(100deg, transparent 0 35%, rgba(255,255,255,.09) 50%, transparent 65% 100%);
+    background-size:1024px 100%; background-repeat:no-repeat; background-attachment:fixed;
+    animation:sweep 1.8s cubic-bezier(.45,0,.55,1) infinite;
+  }
+  @keyframes sweep { 0% { background-position:-1024px 0; } 70%, 100% { background-position:1024px 0; } }
+  @media (prefers-reduced-motion: reduce) { .sk { animation:none; background-image:none; } }
+</style>
+</head>
+<body>
+<div class="tag">two cards · runner slides</div>
+<div class="screen"><div class="ui">
+  <div class="header"><span class="page">03/22</span><span class="title">Weekly goal</span><span class="status">Synced 2h ago</span></div>
+  <div class="rule"></div>
+  <div class="body"><div class="sk"></div><div class="sk"></div></div>
+</div></div>
+<div class="tag">one full-width card · charts and combined slides</div>
+<div class="screen"><div class="ui">
+  <div class="header"><span class="page">13/22</span><span class="title">Mileage trend</span><span class="status">Synced 2h ago</span></div>
+  <div class="rule"></div>
+  <div class="body full"><div class="sk"></div></div>
+</div></div>
+</body>
+</html>

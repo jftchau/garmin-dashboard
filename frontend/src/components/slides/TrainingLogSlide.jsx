@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { fetchCalendar } from "../../api.js";
 import { useOneUser } from "../../useTwoUsers.js";
-import { GlassSlide, GlassCard, GlassStat, MiniStats, Loading, glowRgba } from "../glass.jsx";
+import { GlassSlide, GlassCard, GlassStat, MiniStats, Loading } from "../glass.jsx";
 import { MARK_UNLIT } from "../chart.jsx";
 import { RUNNER_COLORS, isoDay, mondayOf, addDays, monthName } from "../../utils.js";
 
@@ -53,9 +53,11 @@ function useCell(rows, ready) {
 
 /**
  * One runner's training log for the current month, Strava-style: one dot per
- * day, sized by distance, on a Monday-first week grid. The latest run is the
- * one lit dot; other runs are unlit; a cross-training-only day is a ring; a
- * rest day a speck. Replaces the 12-month heatmap: a dot's size survives
+ * day, sized by distance, on a Monday-first week grid. Every run is filled in
+ * the runner's colour, with no halo and no "latest" highlight: here the
+ * month's pattern of runs is the data (design kit: TrainingLogDots, the one
+ * exception to "one lit mark per chart"). A cross-training-only day is a ring;
+ * a rest day a speck. Replaces the 12-month heatmap: a dot's size survives
  * distance far better than a cell's shade.
  */
 export default function TrainingLogSlide({ users, runner = 0 }) {
@@ -68,7 +70,6 @@ export default function TrainingLogSlide({ users, runner = 0 }) {
 
   const monthIso = isoDay(today).slice(0, 7);
   const runs = days.filter((d) => d.date.startsWith(monthIso) && d.distance_km > 0);
-  const latest = runs.length ? runs[runs.length - 1].date : null;
   const km = runs.reduce((s, d) => s + d.distance_km, 0);
   const color = RUNNER_COLORS[runner];
 
@@ -98,18 +99,7 @@ export default function TrainingLogSlide({ users, runner = 0 }) {
                     const run = c.day?.distance_km > 0;
                     if (run) {
                       const s = dotSize(c.day.distance_km, cell);
-                      const lit = c.iso === latest;
-                      mark = (
-                        <span
-                          className="rounded-full"
-                          style={{
-                            width: s,
-                            height: s,
-                            background: lit ? color : MARK_UNLIT,
-                            boxShadow: lit ? `0 0 22px ${glowRgba(runner)}` : undefined,
-                          }}
-                        />
-                      );
+                      mark = <span className="rounded-full" style={{ width: s, height: s, background: color }} />;
                     } else if (c.day?.cross_train) {
                       mark = <span className="w-[22px] h-[22px] rounded-full border-[3px] border-muted box-border" />;
                     } else {
@@ -127,12 +117,8 @@ export default function TrainingLogSlide({ users, runner = 0 }) {
           </div>
           <div className="shrink-0 flex items-center justify-end gap-7 mt-3 t-meta text-muted whitespace-nowrap">
             <span className="flex items-center gap-[10px]">
-              <span className="w-[20px] h-[20px] rounded-full" style={{ background: MARK_UNLIT }} />
-              run, size = km
-            </span>
-            <span className="flex items-center gap-[10px]">
               <span className="w-[20px] h-[20px] rounded-full" style={{ background: color }} />
-              latest
+              run, size = km
             </span>
             <span className="flex items-center gap-[10px]">
               <span className="w-[20px] h-[20px] rounded-full border-[3px] border-muted box-border" />

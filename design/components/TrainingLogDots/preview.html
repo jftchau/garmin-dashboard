@@ -1,4 +1,4 @@
-<!-- @dsCard group="Data" height=520 width=1024 subtitle="One dot per activity, sized by distance; the one lit dot is the latest run" -->
+<!-- @dsCard group="Data" height=520 width=1024 subtitle="One dot per activity, sized by distance, every run in the runner's colour" -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -26,12 +26,11 @@
   .glass > * { position:relative; }
   .label { font-size:52px; font-weight:700; line-height:1; letter-spacing:.08em; text-transform:uppercase; margin-bottom:18px; }
   .value { font-size:208px; font-weight:600; line-height:.86; letter-spacing:-.045em; font-variant-numeric:tabular-nums; }
-  .cap { font-size:40px; font-weight:500; line-height:1.1; color:var(--text-2,#c9ccd4); margin-top:22px; }
+  .cap { font-size:38px; font-weight:500; line-height:1.1; color:var(--text-2,#c9ccd4); margin-top:22px; }
   .grid { display:grid; grid-template-columns:repeat(7, 76px); grid-auto-rows:76px; justify-content:end; }
   .wd { font-size:24px; font-weight:500; color:var(--text-3,#8f95a3); display:flex; align-items:flex-end; justify-content:center; padding-bottom:8px; height:auto; }
   .cell { display:flex; align-items:center; justify-content:center; }
-  .run  { border-radius:50%; background:var(--mark-unlit, rgba(255,255,255,.16)); }
-  .lit  { background:var(--runner-a,#ff8342); box-shadow:var(--mark-halo-a, 0 0 22px rgba(255,131,66,.6)); }
+  .run  { border-radius:50%; background:var(--runner-a,#ff8342); }
   .xt   { width:22px; height:22px; border-radius:50%; border:3px solid var(--text-3,#8f95a3); box-sizing:border-box; }
   .rest { width:10px; height:10px; border-radius:50%; background:var(--mark-unlit, rgba(255,255,255,.16)); opacity:.5; }
   .legend { display:flex; gap:28px; margin-top:22px; font-size:24px; font-weight:500; color:var(--text-3,#8f95a3); align-items:center; justify-content:flex-end; }
@@ -70,12 +69,11 @@
       <span class="cell"><i class="xt"></i></span>
       <span class="cell"><i class="rest"></i></span>
       <span class="cell"><i class="run" style="width:30px;height:30px"></i></span>
-      <span class="cell"><i class="run lit" style="width:52px;height:52px"></i></span>
+      <span class="cell"><i class="run" style="width:52px;height:52px"></i></span>
       <span class="cell"></span>
     </div>
     <div class="legend">
       <span><i class="run" style="width:24px;height:24px;display:inline-block"></i>run, area ∝ km</span>
-      <span><i class="run lit" style="width:24px;height:24px;display:inline-block"></i>latest</span>
       <span><i class="xt" style="display:inline-block"></i>cross-training</span>
     </div>
   </div>

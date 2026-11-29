@@ -110,9 +110,10 @@ export function MiniStats({ items }) {
   );
 }
 
-export function Loading({ what = "data" }) {
-  return <p className="t-caption text-muted px-10 pt-6">Loading {what}…</p>;
-}
+// While a slide's data is in flight it renders <Loading />; the slide stage
+// shows the skeleton (SlideStage.jsx, design kit: SlideSkeleton). `what` is
+// kept so call sites still read as documentation.
+export { Loading } from "./SlideStage.jsx";
 
 // Empty state inside a card or chart area.
 export function Empty({ children = "No data yet" }) {
