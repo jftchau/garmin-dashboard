@@ -209,9 +209,46 @@ body {
 .t-unit    { font-size: 56px; font-weight: 600; line-height: 1; color: var(--color-soft); white-space: nowrap; }
 .t-label   { font-size: 52px; font-weight: 700; line-height: 1; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
 .t-title   { font-size: 44px; font-weight: 700; line-height: 1; letter-spacing: -0.015em; }
-.t-caption { font-size: 40px; font-weight: 500; line-height: 1; }
+.t-caption { font-size: 38px; font-weight: 500; line-height: 1; }  /* 4.2′; two on a row keep a 24px gap (caption-pair-gap) */
 .t-axis    { font-size: 28px; font-weight: 500; line-height: 1; }
 .t-meta    { font-size: 24px; font-weight: 500; line-height: 1; }
+
+/* ---------------------------------------------------------------------------
+   Skeleton (design kit: SlideSkeleton). A glass card with no content, its
+   whole surface the placeholder: glass-fill .05 + .035. One sweep of light
+   crosses the screen; `background-attachment: fixed` lines it up across both
+   cards of a pair, so one band passes through each in turn.
+   --------------------------------------------------------------------------- */
+.skeleton-card {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+  border-radius: 28px;
+  border: 1px solid var(--color-line);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 24px 48px -12px rgb(0 0 0 / 0.55);
+  background-color: rgb(255 255 255 / 0.085);
+}
+.skeleton-sweep .skeleton-card {
+  background-image: linear-gradient(100deg, transparent 0 35%, rgb(255 255 255 / 0.09) 50%, transparent 65% 100%);
+  background-size: 1024px 100%;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  animation: skeleton-sweep 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes skeleton-sweep {
+  0% { background-position: -1024px 0; }
+  70%, 100% { background-position: 1024px 0; }
+}
+
+/* Goal-met sparks (GoalSlide): tiny dots that burst from the end of the bar. */
+.goal-spark {
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+}
 
 /* Fills the active segment of the progress rule over the dwell time. */
 @keyframes tab-progress {

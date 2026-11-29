@@ -1,4 +1,4 @@
-<!-- @dsCard group="Data" height=560 width=1024 subtitle="Weekly goal: one lit mark on an unlit track" -->
+<!-- @dsCard group="Data" height=560 width=1024 subtitle="Weekly goal: one lit mark on an unlit track, filled with a spring on open" -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -38,29 +38,112 @@
   .value { font-size:160px; font-weight:600; line-height:.86; letter-spacing:-.045em; font-variant-numeric:tabular-nums; }
   .unit { font-size:56px; font-weight:600; line-height:1; color:var(--text-2,#c9ccd4); margin-top:6px; }
   .track { position:relative; height:var(--bar-h,20px); border-radius:999px; background:var(--mark-unlit, rgba(255,255,255,.16)); }
-  .fill { height:100%; border-radius:999px; background:var(--c); box-shadow:var(--halo); }
+  .fill { height:100%; width:0; border-radius:999px; background:var(--c); box-shadow:var(--halo); }
   /* the 100% marker: dashed = "target, not data" */
   .marker { position:absolute; top:-10px; bottom:-10px; width:0; border-left:4px dashed var(--text-1,#f3f4f6); }
-  .caprow { display:flex; justify-content:space-between; align-items:baseline; margin-top:var(--caption-gap,16px); }
-  .cap { font-size:40px; font-weight:500; line-height:1; color:var(--text-2,#c9ccd4); font-variant-numeric:tabular-nums; }
+  .caprow { display:flex; justify-content:space-between; align-items:baseline; gap:var(--caption-pair-gap,24px); margin-top:var(--caption-gap,16px); }
+  .cap { font-size:38px; white-space:nowrap; font-weight:500; line-height:1; color:var(--text-2,#c9ccd4); font-variant-numeric:tabular-nums; }
   .cap.faint { color:var(--text-3,#8f95a3); }
+  /* goal-met sparks: tiny dots that burst from the end of the track */
+  .spark { position:absolute; left:100%; top:50%; width:4px; height:4px; margin:-2px 0 0 -2px; border-radius:50%;
+    pointer-events:none; opacity:0; background:var(--sc, var(--c)); box-shadow:0 0 6px var(--sc, var(--c)); }
 </style>
 </head>
 <body>
 <div class="tag">under target · and over: the fill caps at the track's end, the dashed marker holds 100%</div>
 <div class="grid">
-  <div class="glass a">
+  <div class="glass a" data-target="64" data-pct="64" data-glow="rgba(255,131,66,">
     <div class="who"><i class="dot"></i><span class="label">Jeffrey</span></div>
     <div class="row"><span class="value">64</span><span class="unit">%</span></div>
-    <div><div class="track"><div class="fill" style="width:64%"></div></div>
+    <div><div class="track"><div class="fill"></div></div>
       <div class="caprow"><span class="cap">32 of 50 km</span><span class="cap faint">3 days left</span></div></div>
   </div>
-  <div class="glass b">
+  <div class="glass b" data-target="100" data-pct="102" data-glow="rgba(0,202,174,">
     <div class="who"><i class="dot"></i><span class="label">Eugenia</span></div>
     <div class="row"><span class="value">102</span><span class="unit">%</span></div>
-    <div><div class="track"><div class="fill" style="width:100%"></div><span class="marker" style="left:98%"></span></div>
-      <div class="caprow"><span class="cap">41 of 40 km</span><span class="cap faint">goal met</span></div></div>
+    <div><div class="track"><div class="fill"></div><span class="marker" style="left:98%"></span></div>
+      <div class="caprow"><span class="cap">41 of 40 km</span><span class="cap faint">Goal Met</span></div></div>
   </div>
 </div>
+<script>
+/* GoalBar motion: copy these timings and keyframes into the kiosk. */
+(function () {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const OVERSHOOT = 3, REBOUND = 3.5, DUR_PART = 700, DUR_FULL = 800, SPARKS = 9;
+
+  function barKeyframes(target) {
+    if (target >= 100) return [            // accelerate into the end, bounce off, settle full
+      { width: '0%', easing: 'cubic-bezier(.45,0,.85,.6)' },
+      { width: '100%', offset: .55, easing: 'cubic-bezier(.2,.7,.4,1)' },
+      { width: (100 - REBOUND) + '%', offset: .75, easing: 'cubic-bezier(.45,0,.55,1)' },
+      { width: '100%' }];
+    return [                                // fast fill past the value, ease back onto it
+      { width: '0%', easing: 'cubic-bezier(.22,.8,.36,1)' },
+      { width: (target + OVERSHOOT) + '%', offset: .65, easing: 'cubic-bezier(.45,0,.55,1)' },
+      { width: target + '%' }];
+  }
+  const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+
+  function sparks(track) {
+    track.querySelectorAll('.spark').forEach(s => s.remove());
+    for (let i = 0; i < SPARKS; i++) {
+      const s = document.createElement('i');
+      s.className = 'spark';
+      if (i % 3 === 0) s.style.setProperty('--sc', 'var(--text-1, #f3f4f6)');
+      const size = 3 + Math.random() * 2.5;
+      s.style.width = s.style.height = size + 'px';
+      track.appendChild(s);
+      const ang = (-170 + (i / (SPARKS - 1)) * 260 + (Math.random() * 16 - 8)) * Math.PI / 180;
+      const dist = 16 + Math.random() * 14, dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist;
+      s.animate([
+        { opacity: 0, transform: 'translate(0,0) scale(.6)' },
+        { opacity: 1, transform: `translate(${dx * .35}px,${dy * .35}px) scale(1)`, offset: .15 },
+        { opacity: 0, transform: `translate(${dx}px,${dy + 3}px) scale(.3)` }
+      ], { duration: 520 + Math.random() * 220, delay: Math.random() * 60, easing: 'cubic-bezier(.15,.7,.3,1)' })
+        .onfinish = () => s.remove();
+    }
+  }
+
+  function play() {
+    document.querySelectorAll('.glass').forEach(card => {
+      const target = +card.dataset.target, pct = +card.dataset.pct, glow = card.dataset.glow;
+      const fill = card.querySelector('.fill'), value = card.querySelector('.value');
+      const marker = card.querySelector('.marker'), met = card.querySelector('.cap.faint');
+      [fill, marker, met].forEach(el => el && el.getAnimations().forEach(a => a.cancel()));
+      if (reduced) { fill.style.width = target + '%'; value.textContent = pct; return; }
+
+      const dur = target >= 100 ? DUR_FULL : DUR_PART;
+      fill.animate(barKeyframes(target), { duration: dur, fill: 'forwards' });
+
+      // the number counts up and lands as the bar first arrives; it never overshoots
+      const countDur = dur * (target >= 100 ? .55 : .65), t0 = performance.now();
+      value.textContent = 0;
+      (function tick(now) {
+        const t = Math.min(1, (now - t0) / countDur);
+        value.textContent = Math.round(easeOutCubic(t) * pct);
+        if (t < 1) requestAnimationFrame(tick);
+      })(t0);
+
+      if (target >= 100) {                  // goal met: marker pulse, sparks, caption pop
+        const land = dur * .55;
+        marker.animate([{ transform: 'scaleY(1)' }, { transform: 'scaleY(1.35)' }, { transform: 'scaleY(1)' }],
+          { duration: 360, delay: land, easing: 'cubic-bezier(.3,.7,.4,1)' });
+        setTimeout(() => sparks(card.querySelector('.track')), land);
+        met.style.transformOrigin = '100% 60%';
+        met.animate([
+          { transform: 'scale(1)',    color: '#8f95a3', textShadow: `0 0 0 ${glow}0)` },
+          { transform: 'scale(1.2)',  color: '#f3f4f6', textShadow: `0 0 18px ${glow}.75)`, offset: .2 },
+          { transform: 'scale(.95)',  color: '#f3f4f6', textShadow: `0 0 14px ${glow}.6)`,  offset: .38 },
+          { transform: 'scale(1.05)', color: '#f3f4f6', textShadow: `0 0 12px ${glow}.5)`,  offset: .52 },
+          { transform: 'scale(1)',    color: '#f3f4f6', textShadow: `0 0 10px ${glow}.45)`, offset: .66 },
+          { transform: 'scale(1)',    color: '#8f95a3', textShadow: `0 0 0 ${glow}0)` }
+        ], { duration: 950, delay: land, easing: 'cubic-bezier(.3,.7,.4,1)' });
+      }
+    });
+  }
+
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(play, 250));
+})();
+</script>
 </body>
 </html>

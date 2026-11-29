@@ -39,12 +39,19 @@ not a preference. It keeps getting broken by well-meaning feature additions, so:
   `yAxisProps`), `chartMargin` (top 20, or the top tick clips),
   `niceTicks()` for 3–4 round steps, and `yAxisWidth()` to size every
   `YAxis` from its own labels — a fixed width clipped "49.2" to "9.2" in v1.
-  One lit mark per chart (the latest run, this week): everything else is
+  One lit mark per chart (the latest run, this week) — except the training-log
+  dots, where every run is in the runner's colour: everything else is
   `MARK_UNLIT`; cross-training is `STRENGTH` / `OTHER` (warm greys). Two-runner
   lines use `TwoLineChart`, lit at their live end. Axis dates use `axisDate()`.
 - **Every slide shows a page number** (`NN/total`) at the top-left of the header,
   from the slide's index in `slides.jsx`. It's there so a viewer can say "page 7
   is wrong" — keep slide order stable-ish, or expect the numbers to shift.
+- **Loading is a skeleton, never text.** A slide returns `<Loading />` while its
+  data is in flight; `SlideStage` (wrapped round every slide in `App.jsx`) shows
+  blank glass cards after 250ms, holds them 400ms, crossfades in 240ms, and only
+  then "reveals" the slide: its motion plays (`useSlideRevealed()`) and the 14s
+  dwell starts. Full-width slides set `layout: "full"` in `slides.jsx` so the
+  skeleton shows one card instead of two.
 - **Slides fill the screen via flexbox, not pixel heights.** The app root is
   `h-screen flex flex-col`; `GlassSlide` is `flex-1 min-h-0` (a grid); a chart
   sits in a `flex-1 min-h-0` box inside its `GlassCard` and takes

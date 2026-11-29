@@ -66,7 +66,8 @@
   --fs-label:      52px;   /*  8.4′ cap · UPPERCASE runner / stat names (was 40) */
   --fs-title:      44px;   /*  4.9′ x-height · slide title, header row is 48px */
   /* Walk closer */
-  --fs-caption:    40px;   /*  4.4′ · context under a number (was 36) */
+  --fs-caption:    38px;   /*  4.2′ · context under a number (was 40, then 36) */
+  --caption-pair-gap: 24px; /* least space between two captions on one row ("32 of 50 km" · "3 days left") */
   --fs-axis:       28px;   /*  3.1′ · chart ticks, ~6 per axis */
   --fs-meta:       24px;   /*  2.6′ · status, page counter (was 22) */
 }
